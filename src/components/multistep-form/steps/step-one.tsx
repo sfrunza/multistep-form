@@ -219,7 +219,7 @@ export function StepOne({ form }: StepOneProps) {
                   onValueChange={(val) => {
                     field.onChange(val);
                   }}
-                  className=""
+                  className="grid grid-cols-2"
                 >
                   {MOVING_SERVICES.map((service, i) => {
                     const labelId = `service-${i}`;
@@ -312,7 +312,7 @@ export function StepOne({ form }: StepOneProps) {
                   onValueChange={(val) => {
                     field.onChange(val);
                   }}
-                  className=""
+                  className="grid grid-cols-2"
                 >
                   {PACKING_SERVICES.map((packing, i) => {
                     const labelId = `packing-${i}`;

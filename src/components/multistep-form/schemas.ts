@@ -11,8 +11,8 @@ export const stepOneSchema = z
       .refine((val) => val instanceof Date, {
         message: 'Select moving date',
       }),
-    deliveryDate: z.date().nullable(),
-    startTime: z.string().min(1, { message: 'Please select start time' }),
+    deliveryDate: z.date()
+      .nullable(),
     fromZip: z
       .string()
       .regex(/^\d{5}$/, { message: 'Enter a valid zip code' }),
@@ -21,21 +21,31 @@ export const stepOneSchema = z
       .regex(/^\d{5}$/, { message: 'Enter a valid zip code' }),
     movingService: z
       .enum(MOVING_SERVICES.map((service) => service.id.toString()), { message: 'Please select moving service' }),
-    packingService: z
-      .enum(PACKING_SERVICES.map((service) => service.id.toString()), { message: 'Please select packing service' }),
+    size: z.string().min(1, { message: 'Please select move size' }),
+    // startTime: z.string().min(1, { message: 'Please select start time' }),
+    // packingService: z
+    //   .enum(PACKING_SERVICES.map((service) => service.id.toString()), { message: 'Please select packing service' }),
+    // floorOrigin: z.string().min(1, { message: 'Please select your floor' }),
+    // floorDestination: z.string().min(1, { message: 'Please select your floor' }),
+    // firstName: z.string().min(1, { message: 'Enter first name' }),
+    // lastName: z.string().min(1, { message: 'Enter last name' }),
+    // email: z.email({ message: 'Enter valid email address' }),
+    // phone: zPhoneNumber,
+    // acceptTerms: z.boolean().refine((val) => val, { message: 'Please check this box if you want to proceed' }),
   })
-  .refine(
-    (data) => {
-      if (data.movingService === 'Moving and Storage') {
-        return data.deliveryDate instanceof Date;
-      }
-      return true;
-    },
-    {
-      message: 'Select delivery date',
-      path: ['deliveryDate'],
+  .superRefine((data, ctx) => {
+    if (
+      data.movingService === '4' &&
+      (data.deliveryDate === null || data.deliveryDate === undefined)
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Select delivery date',
+        path: ['deliveryDate'],
+      });
     }
-  );
+  })
+
 
 export const stepTwoSchema = z.object({
   size: z.string().min(1, { message: 'Please select move size' }),
@@ -49,7 +59,6 @@ export const stepThreeSchema = z.object({
   email: z.email({ message: 'Enter valid email address' }),
   phone: zPhoneNumber,
   acceptTerms: z.boolean().refine((val) => val, { message: 'Please check this box if you want to proceed' }),
-
 });
 
 export type StepOneFormData = z.infer<typeof stepOneSchema>;
